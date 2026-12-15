@@ -91,7 +91,7 @@ CORUN_ENV = f"""# Separate Python 3.9 + PyTorch 2.1.2 (CUDA 12.1) environment, a
 !uv venv -q --seed -p 3.9 /tmp/corun-env   # --seed: pip + setuptools, needed by setup.py develop
 !git clone -q https://github.com/cnyvfang/CORUN-Colabator /tmp/CORUN && git -C /tmp/CORUN checkout -q {CORUN_COMMIT} && git -C /tmp/CORUN log -1 --format='CORUN commit %H %cd'
 TORCH = '--index-url https://download.pytorch.org/whl/cu121 --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match'
-!uv pip install -q -p /tmp/corun-env {{TORCH}} torch==2.1.2 torchvision==0.16.2 setuptools wheel cython -r /tmp/CORUN/basicsr_modified/requirements.txt -r /tmp/CORUN/requirements.txt imagehash pandas
+!uv pip install -q -p /tmp/corun-env {{TORCH}} torch==2.1.2 torchvision==0.16.2 "setuptools<70" wheel cython -r /tmp/CORUN/basicsr_modified/requirements.txt -r /tmp/CORUN/requirements.txt imagehash pandas
 !cd /tmp/CORUN/basicsr_modified && /tmp/corun-env/bin/python setup.py -q develop
 !cd /tmp/CORUN && /tmp/corun-env/bin/python setup.py -q develop
 # init_modules.py is skipped: it only downloads metric/loss weights used for training and evaluation.
