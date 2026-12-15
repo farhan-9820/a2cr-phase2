@@ -1,0 +1,32 @@
+{
+ "name": "stage2_splits",
+ "commit": "860644f8468703f1cf60294dbc31c69b5536beef",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.1.3",
+  "scipy": "1.16.3",
+  "scikit-image": "0.25.2",
+  "Pillow": "13.0.0",
+  "imagehash": "4.3.1",
+  "pandas": "2.3.3",
+  "torch": "2.11.0+cpu",
+  "torchvision": "0.26.0+cpu",
+  "lpips": "0.1.4",
+  "gdown": "5.2.2"
+ },
+ "hardware": {
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu": "x86_64"
+ },
+ "seed": [
+  20261205,
+  20261215
+ ],
+ "input_list_sha256": "585999f7aaf54081ee1fdfbc1a3de236c0377616f24bff0b3a4dfd58d7c2821b",
+ "removed_from_T": [
+  "train_s0000"
+ ],
+ "n_flagged_final_T": 0,
+ "runtime_s": 77.9,
+ "status": "ok"
+}
