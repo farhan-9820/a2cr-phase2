@@ -35,9 +35,13 @@
 
 ## Farhan's visual verdict on the 20 closest pairs
 
-Checked by eye on 2026-12-15, at full contact-sheet resolution. **Farhan to confirm.**
+_(to be filled by Farhan)_
 
-- **Verdict: no duplicate or near-duplicate scenes among the 20 closest T-E pairs (d = 22-26).** Every pair shows a different camera position, framing and main objects. Several T scenes recur in the list (train_s0027 x5, train_s0003 x4) because their GTs are generically similar, not because they match one E scene.
+## Preliminary notes (not the verdict)
+
+Notes from a first look at the contact sheet on 2026-12-15, for reference only; the verdict above is Farhan's.
+
+- **Impression: no duplicate or near-duplicate scenes among the 20 closest T-E pairs (d = 22-26).** Every pair shows a different camera position, framing and main objects. Several T scenes recur in the list (train_s0027 x5, train_s0003 x4) because their GTs are generically similar, not because they match one E scene.
 - **Caveat 1, shared locations and props:** LMHaze was shot at a few sites with the same colour chart on the same wooden easel. Some T-E pairs show the same place from a different view with different objects: train_s0039 vs test_s0003/test_s0007 (bottled-water storage area; scooter vs yellow bicycle/ladder), train_s0019 vs test_s0006 (water-bottle stacks). The blue safety sign in train_s0003 also appears, fully visible, in test_s0013. That is the same location, not the same scene, so it is not flagged under the agreed rule.
 - **Caveat 2, rotated test GTs:** several E GTs (test_s0004, test_s0008, test_s0009) have sideways content, with text and easels at 90 degrees, although they are stored as 1200x800. They are left as stored, following the brief's "never rotate" rule.
 - The one real leak (train_s0000 = test_s0013 at d = 0) was already removed from T automatically (see above).

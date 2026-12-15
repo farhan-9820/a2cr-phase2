@@ -116,3 +116,72 @@ elif GATE == 'G2':
 """ + "\n".join("    " + l for l in SHOW.splitlines())),
  ("code", "keep('analysis', 'metrics', 'rules', 'logs')\n!ls -R /kaggle/working/results | head -50"),
 ])
+
+# ---------------- CORUN+ (replaces RIDCP, DEVIATIONS.md #11) ----------------
+CORUN_COMMIT = "3c63f88c6529483f4dd3d9fde02b25104ced9bd4"
+CORUN_SHA256 = "a29786c71a2f802ba7ec856426be50c8055938e21b04af0afba79616d81c140d"
+CORUN_ENV = f"""# Separate Python 3.9 + PyTorch 2.1.2 (CUDA 12.1) environment, as the CORUN repo targets (DEVIATIONS.md #11).
+# uv downloads a standalone CPython 3.9, so this works on Kaggle and Colab whatever their own Python is.
+!pip install -q uv
+!uv venv -q -p 3.9 /tmp/corun-env
+!git clone -q https://github.com/cnyvfang/CORUN-Colabator /tmp/CORUN && git -C /tmp/CORUN checkout -q {CORUN_COMMIT} && git -C /tmp/CORUN log -1 --format='CORUN commit %H %cd'
+TORCH = '--index-url https://download.pytorch.org/whl/cu121 --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match'
+!uv pip install -q -p /tmp/corun-env {{TORCH}} torch==2.1.2 torchvision==0.16.2 setuptools wheel -r /tmp/CORUN/basicsr_modified/requirements.txt -r /tmp/CORUN/requirements.txt imagehash pandas
+!cd /tmp/CORUN/basicsr_modified && /tmp/corun-env/bin/python setup.py -q develop
+!cd /tmp/CORUN && /tmp/corun-env/bin/python setup.py -q develop
+# init_modules.py is skipped: it only downloads metric/loss weights used for training and evaluation.
+!/tmp/corun-env/bin/python -c "import sys, torch; print(sys.version.split()[0], torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+CORUN_PY = '/tmp/corun-env/bin/python -I'"""
+CHECK_W = f"""import hashlib
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
+    return h.hexdigest()
+got = sha256(WEIGHTS); print(WEIGHTS, got)
+assert got == '{CORUN_SHA256}', 'CORUN+ weights SHA-256 mismatch - stop'"""
+DEMO = """# NON-LMHaze smoke-test images: real hazy web photos shipped in the RIDCP repo's examples/ folder
+!mkdir -p /tmp/demo && cd /tmp/demo && for f in canon_input.png cityscape_input.png BJ_Baidu_544.jpeg; do wget -q https://raw.githubusercontent.com/RQ-Wu/RIDCP_dehazing/23c9b046fdd3c2a70df342d105dea07769c441e2/examples/$f; done; ls -la /tmp/demo"""
+
+nb("notebooks/05_corun_smoke.ipynb", [
+ ("markdown", "# Step F (G0): CORUN+ setup + smoke test on NON-LMHaze images\nAccelerator: GPU T4. Internet: ON. Inputs: code dataset, `corun-pretrained-weights` dataset.\nNo LMHaze image is touched here."),
+ ("code", SETUP), ("code", CORUN_ENV),
+ ("code", "WEIGHTS = find('CORUN+.pth')\n" + CHECK_W), ("code", DEMO),
+ ("code", """# Official-pipeline channel order (RGB), with the flip pass used by S3; then simple_test.py order (BGR) for comparison
+!{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs /tmp/demo --out /tmp/smoke/rgb --flip --any-size
+!{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs /tmp/demo --out /tmp/smoke/bgr --any-size --bgr"""),
+ ("code", """import sys; sys.path.insert(0, '.')
+from src.io import read_rgb; from src.scores import s3
+import matplotlib.pyplot as plt, numpy as np
+names = sorted(os.listdir('/tmp/smoke/rgb'))
+fig, ax = plt.subplots(len(names), 3, figsize=(15, 4 * len(names)), squeeze=False)
+for r, n in enumerate(names):
+    src = [p for p in glob.glob('/tmp/demo/*') if os.path.splitext(os.path.basename(p))[0] == os.path.splitext(n)[0]][0]
+    a, af, b = read_rgb(f'/tmp/smoke/rgb/{n}', None), read_rgb(f'/tmp/smoke/rgb_flip/{n}', None), read_rgb(f'/tmp/smoke/bgr/{n}', None)
+    print(n, 'S3 =', round(s3(a, af), 4), ' mean |RGB-BGR output| =', round(float(np.abs(a / 255. - b / 255.).mean()), 4))
+    for c, (im, t) in enumerate([(read_rgb(src, None), 'hazy input'), (a, 'CORUN+ (RGB, official pipeline)'), (b, 'CORUN+ (BGR, simple_test.py)')]):
+        ax[r, c].imshow(im); ax[r, c].set_title(f'{n}: {t}'); ax[r, c].axis('off')
+plt.tight_layout(); os.makedirs('analysis/corun_smoke', exist_ok=True); plt.savefig('analysis/corun_smoke/smoke.png', dpi=80); plt.show()"""),
+ ("code", "keep('logs', 'analysis')\n!ls -R /kaggle/working/results | head"),
+])
+
+nb("notebooks/corun_colab.ipynb", [
+ ("markdown", "# CORUN+ on Google Colab (Runtime > Change runtime type > T4 GPU)\nInstalls the repo's environment (Python 3.9, PyTorch 2.1.2, CUDA 12.1), downloads the CORUN+ weights, checks SHA-256, runs on a folder.\n"
+  "**Gate rule:** until Farhan writes 'G1 open', INPUT_DIR must NOT contain LMHaze images (default: 3 RIDCP demo photos)."),
+ ("code", """# Our repo (private): add a Colab secret GITHUB_TOKEN (key icon on the left) with read access.
+from google.colab import userdata
+import subprocess, os, glob
+tok = userdata.get('GITHUB_TOKEN')
+subprocess.run(['git', 'clone', '-q', f'https://x-access-token:{tok}@github.com/farhan-9820/a2cr-phase2.git', '/content/a2cr-phase2'], check=True)
+%cd /content/a2cr-phase2
+!git remote set-url origin https://github.com/farhan-9820/a2cr-phase2.git && git log -1 --format='code commit %H'"""),
+ ("code", CORUN_ENV),
+ ("code", """# CORUN+ weights from the Google Drive link in the CORUN README -> ./pretrained_weights/
+!pip install -q gdown
+!mkdir -p pretrained_weights && gdown -q 18afbgAOLYYr8Ef4JsUtz8WNl9xzQ3cd9 -O pretrained_weights/CORUN+.pth
+WEIGHTS = 'pretrained_weights/CORUN+.pth'
+""" + CHECK_W),
+ ("code", DEMO + "\nINPUT_DIR = '/tmp/demo'   # a folder of hazy images (NOT LMHaze before G1)\nOUT_DIR = '/content/corun_out'"),
+ ("code", "!{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights {WEIGHTS} --inputs {INPUT_DIR} --out {OUT_DIR} --flip --any-size"),
+ ("code", "from IPython.display import Image, display\nfor p in sorted(glob.glob(f'{OUT_DIR}/*.png')):\n    print(p); display(Image(p, width=600))"),
+])

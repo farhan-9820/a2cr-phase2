@@ -152,3 +152,12 @@ All approvals below are by Farhan.
 - **Reason:** Notebook 01 found 3,925/1,115 pairs as expected but only 40 distinct train GTs and 14 distinct test GTs (byte-identical GT copies), with 42-169 hazy frames per GT. 150 scenes cannot be drawn.
 - **E seen?:** no (E counted from manifest sha256 only)
 - **Approved by:** Farhan
+
+## #11 Neural baseline RIDCP -> CORUN+ — PENDING CO-AUTHOR APPROVAL
+
+- **Date:** 2026-12-15
+- **Change:** The neural baseline is CORUN+ (Fang et al., NeurIPS 2024; https://github.com/cnyvfang/CORUN-Colabator at commit 3c63f88c6529483f4dd3d9fde02b25104ced9bd4, weights `CORUN+.pth`, SHA-256 a29786c71a2f802ba7ec856426be50c8055938e21b04af0afba79616d81c140d) instead of RIDCP. Everywhere the brief says RIDCP, read CORUN+; S3 (flip disagreement) is computed on CORUN+ outputs. RIDCP code (`methods/ridcp/`, notebook 03) is kept but unused. Entries #6 and #7 (RIDCP settings) no longer apply.
+- **Details:** CORUN+ runs in a separate Python 3.9 + PyTorch 2.1.2 / CUDA 12.1 environment (the repo's stated versions) inside the Kaggle/Colab notebook. Inference mirrors the repo's official validation path (`valid_corun.sh`): RGB input, `params_ema`, reflect-pad bottom/right to a multiple of m = 16, last-stage output. The repo's `simple_test.py` instead feeds OpenCV's BGR order; the smoke test runs both orders for comparison. DA-CLIP weights are not downloaded: the CORUN network does not use them at inference (only Colabator training does).
+- **Reason:** RIDCP's weights are only available from a Baidu share that needs a login; no other copy exists.
+- **E seen?:** no
+- **Approved by:** Farhan — **pending co-author (Maksim) approval**

@@ -9,7 +9,9 @@ Protocol: `AGENT_BRIEF_phase2.md` (not in repo) + `configs/protocol.yaml`. Every
 | `01_manifest` | G0 | CPU | internet | `data/manifest.csv`, extracted LMHaze (notebook output) |
 | `01b_eda` | G0, **before 02** | CPU | 01 output | `analysis/eda/*.png`, `metrics/train_input_vs_gt.csv` |
 | `02_splits` | G0 | CPU | 01 output | `data/scenes.csv`, `data/splits/*.txt`, leakage report |
-| `03_ridcp_smoke` | G0 | T4 | RIDCP checkpoint dataset | demo outputs, timings |
+| `03_ridcp_smoke` | — | — | superseded (RIDCP replaced, DEVIATIONS #11) | — |
+| `05_corun_smoke` | G0 | T4 | CORUN+ weights dataset | demo outputs, timings |
+| `corun_colab` | G0 | Colab T4 | Google Drive weights | CORUN+ on any non-LMHaze folder |
 | `04_results` | demo / G1 / G2 | T4 | 01 output, checkpoints, A²CR outputs | rules (G1), `analysis/results_E/*` (G2) |
 
 After each notebook: download its results zip, unzip into the repo, commit, push.
