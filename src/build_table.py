@@ -69,7 +69,7 @@ def main():
     if missing:
         sys.exit(f"STOP: {len(missing)} outputs missing, e.g. {missing[:3]}")
     with RunLog(f"table_{a.method}_{a.split}", inputs=ids) as log:
-        # ponytail: sequential loop (~1-2 s/image); multiprocess the CPU metrics if it gets too slow
+        # sequential loop (~1-2 s/image); multiprocess the CPU metrics if it gets too slow
         rows = [row(i, pairs, a.data, od, a.method, cache) for i in ids]
         df = pd.DataFrame(rows)
         df["scene_id"] = df.image_id.map(scene)

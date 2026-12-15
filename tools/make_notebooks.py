@@ -33,14 +33,14 @@ PIP = """# Only libraries Kaggle lacks; everything else pinned to Kaggle's prein
 !python -I tests/test_core.py"""
 
 nb("notebooks/01_manifest.ipynb", [
- ("markdown", "# Stage 1 (G0): download LMHaze, hash, extract, manifest\nAccelerator: None (CPU). Internet: ON. Output (~11 GB extracted images) is attached as input to notebook 02.\nE (test) hazy images: only hashed; size read from header. Never displayed."),
+ ("markdown", "# Stage 1 (G0): download LMHaze, hash it, extract, build the manifest\n\nAccelerator: none (CPU only). Internet: on. The output (~11 GB of extracted images) is attached as input to notebook 02.\n\nFor the E (test) split, hazy images are only hashed; their size comes from the file header. They are never displayed."),
  ("code", SETUP), ("code", PIP),
  ("code", "!python -I src/manifest.py --data /kaggle/working/lmhaze --dl /tmp/lmhaze_dl"),
  ("code", "keep('data', 'logs', 'requirements.txt')\n!ls -R /kaggle/working/results | head -50"),
 ])
 
 nb("notebooks/01b_eda.ipynb", [
- ("markdown", "# Stage 1b (G0): exploratory data analysis, before splits are drawn\nAccelerator: None (CPU). Input: output of notebook 01 (Add data -> Notebook output).\nTrain: pixel statistics on all train pairs. Test: manifest metadata and file sizes only, no pixels decoded (DEVIATIONS.md #9)."),
+ ("markdown", "# Stage 1b (G0): exploratory data analysis, before any splits are drawn\n\nAccelerator: none (CPU only). Input: the output of notebook 01 (Add data -> Notebook output).\n\nFor train, we compute pixel statistics on every train pair. For test, we only look at manifest metadata and file sizes; no test pixels are decoded (DEVIATIONS.md #9)."),
  ("code", SETUP), ("code", PIP),
  ("code", """import glob, os, shutil
 shutil.copy(find('results/data/manifest.csv'), 'data/manifest.csv')
@@ -54,7 +54,7 @@ print(open('analysis/eda/summary.md').read())"""),
 ])
 
 nb("notebooks/02_splits.ipynb", [
- ("markdown", "# Stage 2 (G0): scene grouping, splits, leakage check\nAccelerator: None. Input: output of notebook 01 (Add data -> Notebook output). Repo must already contain data/manifest.csv from stage 1.\nOnly GT images are decoded (pHash). Contact sheets: TRAIN only, plus the 20 closest T-E GT pairs."),
+ ("markdown", "# Stage 2 (G0): scene grouping, splits, leakage check\n\nAccelerator: none. Input: the output of notebook 01 (Add data -> Notebook output); the repo must already contain data/manifest.csv from stage 1.\n\nOnly GT images are decoded (pHash). Contact sheets are made for TRAIN only, plus the 20 closest T-E GT pairs."),
  ("code", SETUP), ("code", PIP),
  ("code", "shutil.copy(find('results/data/manifest.csv'), 'data/manifest.csv')\nDATA = os.path.dirname(find('lmhaze/train')); print(DATA)\n!python -I src/splits.py --data {DATA}"),
  ("code", "from IPython.display import Image, display\nfor p in ['data/leakage_closest20.png'] + sorted(glob.glob('data/scene_sheets/*.png')):\n    print(p); display(Image(p))\nprint(open('data/leakage_report.md').read())"),
@@ -62,7 +62,7 @@ nb("notebooks/02_splits.ipynb", [
 ])
 
 nb("notebooks/03_ridcp_smoke.ipynb", [
- ("markdown", "# Stage F (G0): RIDCP setup + smoke test on the repo's own demo images (NO LMHaze)\nAccelerator: GPU T4. Internet: ON. Input: your private Kaggle Dataset with the 3 RIDCP .pth files from Baidu."),
+ ("markdown", "# Stage F (G0): RIDCP setup and a smoke test on the repo's own demo images (NO LMHaze)\n\nAccelerator: GPU T4. Internet: on. Input: your private Kaggle Dataset with the 3 RIDCP .pth files from Baidu."),
  ("code", SETUP), ("code", PIP),
  ("code", """RIDCP_COMMIT = "23c9b046fdd3c2a70df342d105dea07769c441e2"
 !git clone -q https://github.com/RQ-Wu/RIDCP_dehazing /kaggle/working/RIDCP_dehazing && git -C /kaggle/working/RIDCP_dehazing checkout -q {RIDCP_COMMIT} && git -C /kaggle/working/RIDCP_dehazing log -1 --format=%H
@@ -109,7 +109,7 @@ DEMO = """# NON-LMHaze smoke-test images: real hazy web photos shipped in the RI
 !mkdir -p /tmp/demo && cd /tmp/demo && for f in canon_input.png cityscape_input.png BJ_Baidu_544.jpeg; do wget -q https://raw.githubusercontent.com/RQ-Wu/RIDCP_dehazing/23c9b046fdd3c2a70df342d105dea07769c441e2/examples/$f; done; ls -la /tmp/demo"""
 
 nb("notebooks/05_corun_smoke.ipynb", [
- ("markdown", "# Step F (G0): CORUN+ setup + smoke test on NON-LMHaze images\nAccelerator: GPU T4. Internet: ON. Inputs: code dataset, `corun-pretrained-weights` dataset.\nNo LMHaze image is touched here."),
+ ("markdown", "# Step F (G0): CORUN+ setup and a smoke test on NON-LMHaze images\n\nAccelerator: GPU T4. Internet: on. Inputs: the code dataset and the `corun-pretrained-weights` dataset.\n\nNo LMHaze image is touched here."),
  ("code", SETUP), ("code", CORUN_ENV),
  ("code", "WEIGHTS = find('CORUN*.pth')  # Kaggle stores CORUN+.pth as CORUN.pth; content checked by SHA-256 below\n" + CHECK_W), ("code", DEMO),
  ("code", """# Official-pipeline channel order (RGB), with the flip pass used by S3; then simple_test.py order (BGR) for comparison
@@ -131,8 +131,8 @@ plt.tight_layout(); os.makedirs('analysis/corun_smoke', exist_ok=True); plt.save
 ])
 
 nb("notebooks/corun_colab.ipynb", [
- ("markdown", "# CORUN+ on Google Colab (Runtime > Change runtime type > T4 GPU)\nInstalls the repo's environment (Python 3.9, PyTorch 2.1.2, CUDA 12.1), downloads the CORUN+ weights, checks SHA-256, runs on a folder.\n"
-  "**Gate rule:** until Farhan writes 'G1 open', INPUT_DIR must NOT contain LMHaze images (default: 3 RIDCP demo photos)."),
+ ("markdown", "# CORUN+ on Google Colab (Runtime > Change runtime type > T4 GPU)\n\nInstalls the repo's environment (Python 3.9, PyTorch 2.1.2, CUDA 12.1), downloads the CORUN+ weights, checks their SHA-256, then runs on a folder.\n\n"
+  "**Gate rule:** until Farhan writes 'G1 open', INPUT_DIR must NOT contain LMHaze images (it defaults to 3 RIDCP demo photos)."),
  ("code", """# Our repo (private): add a Colab secret GITHUB_TOKEN (key icon on the left) with read access.
 from google.colab import userdata
 import subprocess, os, glob
@@ -152,7 +152,7 @@ WEIGHTS = 'pretrained_weights/CORUN+.pth'
 ])
 
 nb("notebooks/06_runtime50_handoff.ipynb", [
- ("markdown", "# Step E (G0): package the runtime-check images for Maksim\nAccelerator: None. Input: notebook 01 output. Copies files only (no decoding). Download `runtime50_for_maksim.zip` and put it in the shared Drive folder."),
+ ("markdown", "# Step E (G0): package the runtime-check images for Maksim\n\nAccelerator: none. Input: notebook 01 output. This only copies files, nothing is decoded. Download `runtime50_for_maksim.zip` and put it in the shared Drive folder."),
  ("code", SETUP),
  ("code", """import zipfile
 DATA = os.path.dirname(find('lmhaze/train'))
@@ -173,10 +173,10 @@ for p in sorted(glob.glob(f'analysis/results_{TAG}/*.png')):
     display(Markdown(f'**{p}**')); display(Show(p))"""
 
 nb("notebooks/04_results.ipynb", [
- ("markdown", "# Stage H/I: tables, rule freeze, results charts\nAccelerator: GPU T4 (CORUN+ + LPIPS). Each section only runs when its gate is set below.\n"
-  "- **Demo** (always): synthetic numbers, every chart watermarked SYNTHETIC.\n- **G1** (Farhan said 'G1 open'): CORUN+ on T, tables for both methods on T, rule freeze -> show JSON + SHA-256 to Farhan, STOP.\n"
-  "- **G2** (freeze posted in Discord): CORUN+ on E, tables on E, report + charts. Run once.\n\n"
-  "Inputs: notebook 01 output (LMHaze), CORUN+ weights dataset, A2CR outputs from Maksim as a Kaggle dataset containing `a2cr_outputs/<split>/` (X.png, X_sigmaD.npy)."),
+ ("markdown", "# Stage H/I: tables, rule freeze, results charts\n\nAccelerator: GPU T4 (needed for CORUN+ and LPIPS). Each section below only runs once its gate is set.\n\n"
+  "- **Demo** (always runs): synthetic numbers, every chart watermarked SYNTHETIC.\n- **G1** (once Farhan says 'G1 open'): CORUN+ on T, tables for both methods on T, then the rule freeze -> show the JSON and its SHA-256 to Farhan, and stop.\n"
+  "- **G2** (once the freeze is posted in Discord): CORUN+ on E, tables on E, report + charts. Run once.\n\n"
+  "Inputs: notebook 01's output (LMHaze), the CORUN+ weights dataset, and Maksim's A2CR outputs as a Kaggle dataset containing `a2cr_outputs/<split>/` (X.png, X_sigmaD.npy)."),
  ("code", "GATE = ''   # '' (demo only), 'G1' or 'G2' -- set ONLY after Farhan opens the gate"),
  ("code", SETUP), ("code", PIP + "\n!python -I tests/test_rules.py"),
  ("code", "if GATE in ('G1', 'G2'):\n" + "\n".join("    " + l for l in CORUN_ENV.splitlines())),
