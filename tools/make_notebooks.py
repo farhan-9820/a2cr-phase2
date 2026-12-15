@@ -82,41 +82,6 @@ for p in sorted(glob.glob('/kaggle/working/demo_out/*.png')):
  ("code", "keep('logs')\n!cp -r /kaggle/working/demo_out /kaggle/working/results/ && ls -R /kaggle/working/results | head"),
 ])
 
-SHOW = """from IPython.display import Image as Show, display, Markdown
-import glob
-for p in sorted(glob.glob(f'analysis/results_{TAG}/*.png')):
-    display(Markdown(f'**{p}**')); display(Show(p))"""
-
-nb("notebooks/04_results.ipynb", [
- ("markdown", "# Stage H/I: tables, rule freeze, results charts\nAccelerator: GPU T4 (RIDCP + LPIPS). Each section only runs when its gate is set below.\n"
-  "- **Demo** (always): synthetic numbers, every chart watermarked SYNTHETIC.\n- **G1** (Farhan said 'G1 open'): RIDCP on T, tables for both methods on T, rule freeze -> show JSON + SHA-256 to Farhan, STOP.\n"
-  "- **G2** (freeze posted in Discord): RIDCP on E, tables on E, report + charts. Run once.\n\n"
-  "Inputs: notebook 01 output (LMHaze), RIDCP checkpoint dataset, A2CR outputs from Maksim as a Kaggle dataset containing `a2cr_outputs/<split>/` (X.png, X_sigmaD.npy)."),
- ("code", "GATE = ''   # '' (demo only), 'G1' or 'G2' -- set ONLY after Farhan opens the gate"),
- ("code", SETUP), ("code", PIP + "\n!python -I tests/test_rules.py"),
- ("code", "# Demo: synthetic data only\n!python -I src/results.py report --synthetic\nTAG = 'synthetic'\n" + SHOW),
- ("code", """import glob, os
-if GATE in ('G1', 'G2'):
-    SPLIT = 'T' if GATE == 'G1' else 'E'
-    DATA = os.path.dirname(find('lmhaze/train'))
-    CKPT = os.path.dirname(find('pretrained_RIDCP.pth'))
-    A2CR = find(f'a2cr_outputs/{SPLIT}')  # Maksim's flat folder: X.png, X_sigmaD.npy (methods/a2cr/README.md)
-    OUT = '/kaggle/working/outputs'
-    !git clone -q https://github.com/RQ-Wu/RIDCP_dehazing /kaggle/working/RIDCP_dehazing && git -C /kaggle/working/RIDCP_dehazing checkout -q 23c9b046fdd3c2a70df342d105dea07769c441e2
-    !pip install -q addict future lmdb yapf einops ninja
-    !python -I methods/ridcp/run_ridcp.py --ridcp /kaggle/working/RIDCP_dehazing --ckpt {CKPT} --inputs data/splits/{SPLIT}.txt --root {DATA} --out {OUT}/ridcp/{SPLIT}/full --flip
-    !mkdir -p {OUT}/a2cr/{SPLIT}/full {OUT}/a2cr/{SPLIT}/sigmaD && cp {A2CR}/*.png {OUT}/a2cr/{SPLIT}/full/ && cp {A2CR}/*_sigmaD.npy {OUT}/a2cr/{SPLIT}/sigmaD/
-    for m in ('ridcp', 'a2cr'):
-        !python -I src/build_table.py --method {m} --split {SPLIT} --gate {GATE} --data {DATA} --outputs {OUT}"""),
- ("code", """if GATE == 'G1':
-    !python -I src/results.py freeze --gate G1   # STOP here: send rules/*.json + SHA-256 to Farhan
-elif GATE == 'G2':
-    !python -I src/results.py report --split E --gate G2
-    TAG = 'E'
-""" + "\n".join("    " + l for l in SHOW.splitlines())),
- ("code", "keep('analysis', 'metrics', 'rules', 'logs')\n!ls -R /kaggle/working/results | head -50"),
-])
-
 # ---------------- CORUN+ (replaces RIDCP, DEVIATIONS.md #11) ----------------
 CORUN_COMMIT = "3c63f88c6529483f4dd3d9fde02b25104ced9bd4"
 CORUN_SHA256 = "a29786c71a2f802ba7ec856426be50c8055938e21b04af0afba79616d81c140d"
@@ -201,3 +166,38 @@ with zipfile.ZipFile(z, 'w', zipfile.ZIP_STORED) as zf:
     zf.write('methods/a2cr/README.md', 'delivery_format_PROPOSAL.md')
 print(len(ids), 'images ->', z, os.path.getsize(z) // 2**20, 'MB')"""),
 ])
+
+SHOW = """from IPython.display import Image as Show, display, Markdown
+import glob
+for p in sorted(glob.glob(f'analysis/results_{TAG}/*.png')):
+    display(Markdown(f'**{p}**')); display(Show(p))"""
+
+nb("notebooks/04_results.ipynb", [
+ ("markdown", "# Stage H/I: tables, rule freeze, results charts\nAccelerator: GPU T4 (CORUN+ + LPIPS). Each section only runs when its gate is set below.\n"
+  "- **Demo** (always): synthetic numbers, every chart watermarked SYNTHETIC.\n- **G1** (Farhan said 'G1 open'): CORUN+ on T, tables for both methods on T, rule freeze -> show JSON + SHA-256 to Farhan, STOP.\n"
+  "- **G2** (freeze posted in Discord): CORUN+ on E, tables on E, report + charts. Run once.\n\n"
+  "Inputs: notebook 01 output (LMHaze), CORUN+ weights dataset, A2CR outputs from Maksim as a Kaggle dataset containing `a2cr_outputs/<split>/` (X.png, X_sigmaD.npy)."),
+ ("code", "GATE = ''   # '' (demo only), 'G1' or 'G2' -- set ONLY after Farhan opens the gate"),
+ ("code", SETUP), ("code", PIP + "\n!python -I tests/test_rules.py"),
+ ("code", "if GATE in ('G1', 'G2'):\n" + "\n".join("    " + l for l in CORUN_ENV.splitlines())),
+ ("code", "# Demo: synthetic data only\n!python -I src/results.py report --synthetic\nTAG = 'synthetic'\n" + SHOW),
+ ("code", """import glob, os
+if GATE in ('G1', 'G2'):
+    SPLIT = 'T' if GATE == 'G1' else 'E'
+    DATA = os.path.dirname(find('lmhaze/train'))
+    WEIGHTS = find('CORUN+.pth')
+    A2CR = find(f'a2cr_outputs/{SPLIT}')  # Maksim's flat folder: X.png, X_sigmaD.npy (methods/a2cr/README.md)
+    OUT = '/kaggle/working/outputs'
+    !{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs data/splits/{SPLIT}.txt --root {DATA} --out {OUT}/corun/{SPLIT}/full --flip
+    !mkdir -p {OUT}/a2cr/{SPLIT}/full {OUT}/a2cr/{SPLIT}/sigmaD && cp {A2CR}/*.png {OUT}/a2cr/{SPLIT}/full/ && cp {A2CR}/*_sigmaD.npy {OUT}/a2cr/{SPLIT}/sigmaD/
+    for m in ('corun', 'a2cr'):
+        !python -I src/build_table.py --method {m} --split {SPLIT} --gate {GATE} --data {DATA} --outputs {OUT}"""),
+ ("code", """if GATE == 'G1':
+    !python -I src/results.py freeze --gate G1   # STOP here: send rules/*.json + SHA-256 to Farhan
+elif GATE == 'G2':
+    !python -I src/results.py report --split E --gate G2
+    TAG = 'E'
+""" + "\n".join("    " + l for l in SHOW.splitlines())),
+ ("code", "keep('analysis', 'metrics', 'rules', 'logs')\n!ls -R /kaggle/working/results | head -50"),
+])
+

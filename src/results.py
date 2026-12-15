@@ -18,13 +18,13 @@ from src import evaluate as ev, plots, rules
 from src.runlog import ROOT, RunLog, sha256_file
 
 P = yaml.safe_load(open(ROOT / "configs/protocol.yaml"))
-ELIGIBLE = {"a2cr": ["s1", "s2"], "ridcp": ["s2", "s3"]}
+ELIGIBLE = {"a2cr": ["s1", "s2"], "corun": ["s2", "s3"]}
 GATE_FOR = {"T": "G1", "E": "G2"}
 
 
 def synthetic(method, n_scenes=140, seed=0):
     """Fake per-image table with the real columns. For testing charts and logic only."""
-    rng = np.random.default_rng(seed + (method == "ridcp"))
+    rng = np.random.default_rng(seed + (method == "corun"))
     rows = []
     for k in range(n_scenes):
         for lvl in np.repeat(np.arange(1, 6), rng.integers(1, 4)):
@@ -92,7 +92,7 @@ def main():
     ap.add_argument("--split", default="E")
     ap.add_argument("--gate", default="", help="G1 for freeze (T), G2 for report on E: Farhan must have opened it")
     ap.add_argument("--synthetic", action="store_true")
-    ap.add_argument("--methods", nargs="+", default=["a2cr", "ridcp"])
+    ap.add_argument("--methods", nargs="+", default=["a2cr", "corun"])
     a = ap.parse_args()
     if not a.synthetic:
         need = "G1" if a.cmd == "freeze" else GATE_FOR.get(a.split, "G2")

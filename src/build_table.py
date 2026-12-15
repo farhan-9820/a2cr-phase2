@@ -1,6 +1,6 @@
 """Step H.3 / I.1: build the per-image table metrics/<method>_<split>.csv from saved outputs.
 
-python -I src/build_table.py --method ridcp --split T --gate G1 --data <lmhaze root> --outputs <outputs root>
+python -I src/build_table.py --method corun --split T --gate G1 --data <lmhaze root> --outputs <outputs root>
 Expects <outputs>/<method>/<split>/full/<stem>.png (J) and, for RIDCP, .../full_flip/<stem>.png (f(flip(I)));
 for A2CR, .../sigmaD/<stem>_sigmaD.npy. Writes .../weaker/<stem>.png (alpha=0.5 blend).
 Metrics are computed on saved PNGs only. T rows reuse PSNR/SSIM/CIEDE of the hazy input from
@@ -49,7 +49,7 @@ def row(i, pairs, data, od, method, cache):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["a2cr", "ridcp"], required=True)
+    ap.add_argument("--method", choices=["a2cr", "corun"], required=True)
     ap.add_argument("--split", choices=["T", "E"], required=True)
     ap.add_argument("--gate", default="")
     ap.add_argument("--data", required=True)
