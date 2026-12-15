@@ -46,4 +46,12 @@ Status: neural baseline replacing RIDCP — **pending co-author (Maksim) approva
 
 ## Smoke test (non-LMHaze, Kaggle T4)
 
-See `logs/corun_*.json` and `analysis/corun_smoke/smoke.png`. Seconds per image: filled in below after the run.
+Run 2026-12-15 on a Kaggle **Tesla T4**, Python 3.9.25, PyTorch 2.1.2+cu121, weights SHA-256 verified in the notebook. Images: 3 real hazy web photos from the RIDCP repo's `examples/` (not LMHaze). Logs: `logs/corun_rgb_*.json`, `logs/corun_bgr_*.json`; figure: `analysis/corun_smoke/smoke.png`.
+
+| Image | Size | Seconds (forward pass, RGB) | S3 (flip disagreement) | mean abs(RGB - BGR output) |
+|---|---|---|---|---|
+| BJ_Baidu_544.jpeg | 690x436 | 1.34 (first image includes GPU warm-up) | 0.0133 | 0.0109 |
+| canon_input.png | 600x524 | 0.95 | 0.0115 | 0.0278 |
+| cityscape_input.png | 400x600 | 0.72 | 0.0125 | 0.0317 |
+
+Peak GPU memory 0.57 GB. These images are ~0.3 megapixels; a 1200x800 LMHaze image is ~0.96 MP, so expect roughly 2-3 s and ~2 GB per image (estimate, not measured). Both channel orders give visibly dehazed results; RGB (official pipeline) is slightly warmer/more saturated, BGR (simple_test.py) slightly cooler. We use RGB.

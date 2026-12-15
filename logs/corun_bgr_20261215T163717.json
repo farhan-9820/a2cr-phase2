@@ -1,0 +1,36 @@
+{
+ "name": "corun_bgr",
+ "commit": "74aaef70c231259c78cf08466b1e544803a3b8bf",
+ "versions": {
+  "python": "3.9.25",
+  "numpy": "1.26.3",
+  "scipy": "1.13.1",
+  "scikit-image": "0.24.0",
+  "Pillow": "11.3.0",
+  "imagehash": "5.0.3",
+  "pandas": "2.3.3",
+  "torch": "2.1.2+cu121",
+  "torchvision": "0.16.2+cu121"
+ },
+ "hardware": {
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "gpu": "Tesla T4"
+ },
+ "seed": null,
+ "input_list_sha256": "e7bc8d2c019bbf339bcec28ab3313539bf3725aa10b4f7a7f253750af88c4b6a",
+ "corun_commit": "3c63f88c6529483f4dd3d9fde02b25104ced9bd4",
+ "pad_multiple_m": 16,
+ "depth": 4,
+ "channel_order": "BGR",
+ "weights_sha256": "a29786c71a2f802ba7ec856426be50c8055938e21b04af0afba79616d81c140d",
+ "gpu_mem_note": "fp32, batch 1, full resolution",
+ "seconds_per_image": {
+  "BJ_Baidu_544.jpeg": 1.3724355697631836,
+  "canon_input.png": 0.9708821773529053,
+  "cityscape_input.png": 0.7265901565551758
+ },
+ "peak_gpu_mem_gb": 0.57,
+ "runtime_s": 5.1,
+ "status": "ok"
+}
