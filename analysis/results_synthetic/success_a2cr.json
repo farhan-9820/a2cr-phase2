@@ -1,0 +1,16 @@
+{
+ "harm_full": 0.19168173598553345,
+ "harm_rule": 0.018083182640144666,
+ "rel_harm_drop": 0.9056603773584906,
+ "c1_harm": true,
+ "c2_retention": false,
+ "c3_ci_excludes_0": true,
+ "contrast": 0.1735985533453888,
+ "contrast_ci": [
+  0.14510355259075394,
+  0.20433996383363473
+ ],
+ "edge_zero_harm": false,
+ "edge_nonpos_mean": false,
+ "verdict": "not met"
+}

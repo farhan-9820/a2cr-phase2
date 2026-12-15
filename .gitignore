@@ -27,3 +27,4 @@ __pycache__/
 # brief layout keeps these in git
 !data/leakage_closest20.png
 !data/scene_sheets/*.png
+!analysis/**/*.png

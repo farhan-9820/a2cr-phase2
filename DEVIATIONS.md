@@ -123,3 +123,24 @@ All approvals below are by Farhan.
   stack, and only the packages actually missing were added.
 - **E seen?:** no
 - **Approved by:** Farhan
+
+## #9 EDA on all train pixels before the split; test EDA from metadata only
+
+- **Date:** 2026-12-15
+- **Change:** `src/eda.py` (notebook 01b) computes pixel statistics on
+  **all** train images, before the splits are drawn. This includes images
+  that later go to `unused`. The brief says `unused` is never inspected
+  again *after* the split; the EDA happens before, so that rule still holds.
+  For the test split (E), EDA uses only manifest metadata (counts, sha256,
+  width, height) and file sizes from `os.stat`; scene sizes for test come
+  from identical GT sha256 only. No test pixels are decoded. The per-image
+  hazy-vs-GT metrics (PSNR, SSIM, CIEDE2000) saved to
+  `metrics/train_input_vs_gt.csv` are reused in step H for the T rows
+  (LPIPS is computed later). **No rule-search score (S1, S2, S3) is computed
+  in the EDA**: scores on T are only allowed after G1. `eda.py` refuses to
+  run once `data/splits/*.txt` exist (run order 01 -> 01b -> 02). The
+  example-scene grid uses rng seed 0, unrelated to `seed_T_draw`.
+- **Reason:** Understand the data (haze levels, scene structure) before
+  drawing the splits, without touching E or previewing the rule scores.
+- **E seen?:** no
+- **Approved by:** Farhan
