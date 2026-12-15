@@ -35,8 +35,9 @@ def hardware():
 def commit():
     try:
         return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
+    except Exception:  # on Kaggle the code comes from a dataset with the commit written to a file
+        f = ROOT / "A2CR_CODE_COMMIT"
+        return f.read_text().strip() if f.exists() else "unknown"
 
 
 def sha256_file(path, chunk=1 << 20):
