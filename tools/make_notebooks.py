@@ -185,3 +185,19 @@ WEIGHTS = 'pretrained_weights/CORUN+.pth'
  ("code", "!{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights {WEIGHTS} --inputs {INPUT_DIR} --out {OUT_DIR} --flip --any-size"),
  ("code", "from IPython.display import Image, display\nfor p in sorted(glob.glob(f'{OUT_DIR}/*.png')):\n    print(p); display(Image(p, width=600))"),
 ])
+
+nb("notebooks/06_runtime50_handoff.ipynb", [
+ ("markdown", "# Step E (G0): package the runtime-check images for Maksim\nAccelerator: None. Input: notebook 01 output. Copies files only (no decoding). Download `runtime50_for_maksim.zip` and put it in the shared Drive folder."),
+ ("code", SETUP),
+ ("code", """import zipfile
+DATA = os.path.dirname(find('lmhaze/train'))
+ids = open('data/splits/runtime50.txt').read().split()
+z = '/kaggle/working/results/runtime50_for_maksim.zip'
+with zipfile.ZipFile(z, 'w', zipfile.ZIP_STORED) as zf:
+    for i in ids:
+        zf.write(os.path.join(DATA, i), 'runtime50/' + os.path.basename(i))
+    zf.write('data/splits/runtime50.txt', 'runtime50.txt')
+    zf.write('methods/a2cr/runtime_check_README.md', 'README.md')
+    zf.write('methods/a2cr/README.md', 'delivery_format_PROPOSAL.md')
+print(len(ids), 'images ->', z, os.path.getsize(z) // 2**20, 'MB')"""),
+])
