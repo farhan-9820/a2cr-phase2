@@ -77,6 +77,15 @@ def test_metrics_smoke():
     assert h["label"] == "improved" and h["delta_psnr"] == 5
 
 
+def test_lpips():  # runs where lpips+torch are installed (Kaggle)
+    try:
+        import lpips  # noqa: F401
+    except ImportError:
+        print("skip lpips (not installed)"); return
+    x = rng.random((H, W, 3), dtype=np.float32)
+    assert metrics.lpips(x, x) < 1e-6 and metrics.lpips(x, 1 - x) > 0.1
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
