@@ -1,0 +1,33 @@
+seed_T_draw: 20261205          # drawing the 150 tuning scenes
+seed_runtime_draw: 20261215    # drawing the ~50 runtime-check images
+seed_bootstrap: 20261205
+n_T_scenes: 150
+n_runtime_images: 50
+phash:
+  library: imagehash
+  preprocess: "RGB -> grayscale (PIL 'L') -> resize 256x256 (LANCZOS)"
+  function: "imagehash.phash(img, hash_size=8)"   # 64-bit hash
+  flag_if_hamming_le: 6
+  eyeball_closest_pairs: 20
+image_io:
+  read: "uint8 RGB, drop alpha; assert (H,W) in {(800,1200),(1200,800)}; never rotate"
+  to_float: "x / 255.0, float32, sRGB values as stored"
+  save: "clip [0,1] -> np.round(255*x).astype(uint8) -> lossless PNG"
+  metrics_on: "saved PNG files only"
+metrics:
+  psnr: "10*log10(1/MSE), MSE over all pixels and 3 channels in [0,1]; cap 100 dB"
+  ssim: "skimage.metrics.structural_similarity(data_range=1.0, channel_axis=2, gaussian_weights=True, sigma=1.5, use_sample_covariance=False)"
+  lpips: "lpips package v0.1, net='alex', inputs scaled to [-1,1], full resolution"
+  ciede2000: "skimage.color.rgb2lab (D65) then skimage.color.deltaE_ciede2000, mean over pixels"
+harm:
+  delta_psnr: "PSNR(Y,G) - PSNR(I,G)"     # I = hazy input, G = clean GT
+  degraded_if_below_db: -0.5
+  improved_if_above_db: 0.5
+  secondary_flags: {d_lpips_gt: 0.02, d_ciede_gt: 1.0, d_ssim_lt: -0.01}
+actions:
+  alpha: [1.0, 0.5, 0.0]                   # full, weaker, none
+  blend: "Y = alpha*J + (1-alpha)*I, computed in float32 from the two saved uint8 files, then saved as uint8"
+scores:
+  S1: "np.percentile(sigma_D_map, 95) over all pixels; raw map from A2CR, no smoothing/normalisation"
+  S2: "mean over image of dark channel: per-pixel min over RGB of I, then 15x15 min-filter"
+  S3: "mean |f(I) - flip(f(flip(I)))| over pixels and channels, on saved uint8 outputs scaled to [0,1] (RIDCP only)"

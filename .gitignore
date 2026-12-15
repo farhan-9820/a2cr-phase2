@@ -1,0 +1,29 @@
+# Big or generated files. Code, lists, hashes and reports stay in git.
+
+outputs/
+
+# Data images, anywhere in the repo (including under data/)
+# Note: this does NOT ignore all of data/ -- manifest.csv, scenes.csv,
+# splits/*.txt and leakage_report.md must stay tracked.
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.npy
+*.pth
+
+# LMHaze raw data folder
+lmhaze/
+
+# Python / notebook junk
+__pycache__/
+.ipynb_checkpoints/
+
+# OS junk
+.DS_Store
+
+# Keep: *.parquet files are small result tables, not ignored.
+
+# brief layout keeps these in git
+!data/leakage_closest20.png
+!data/scene_sheets/*.png
