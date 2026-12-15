@@ -12,7 +12,7 @@ Status: neural baseline replacing RIDCP — **pending co-author (Maksim) approva
 | Weight file | `CORUN+.pth` (150,048,606 bytes; keys `params`, `params_ema`; 18.67 M parameters) |
 | SHA-256 | `a29786c71a2f802ba7ec856426be50c8055938e21b04af0afba79616d81c140d` |
 | Download link | https://drive.google.com/file/d/18afbgAOLYYr8Ef4JsUtz8WNl9xzQ3cd9 (from the repo README), fetched 2026-12-15 with gdown |
-| Our copy | private Kaggle dataset `farhanzarif98/corun-pretrained-weights` (with `SHA256SUMS`, `SOURCE.txt`) |
+| Our copy | private Kaggle dataset `farhanzarif98/corun-pretrained-weights` (with `SHA256SUMS`, `SOURCE.txt`); Kaggle renamed the file to `CORUN.pth` (no "+" allowed), same SHA-256 |
 | Release date | README: "**2024-10-26:** Our results and pre-trained weights have been released!" — consistent with NeurIPS 2024. The Drive file's modification time is 2024-10-23. |
 | DA-CLIP weights | **not downloaded.** DA-CLIP is the haze-density evaluator inside Colabator (training-time pseudo-label selection, paper §3.2/§4.1); the CORUN network used at inference (`network_g: type CORUN, depth 4`) contains no CLIP component. |
 | Licence | The README says: "The codes are based on BasicSR. Please also follow their licenses." No separate licence file for CORUN-Colabator itself; BasicSR is Apache-2.0 (`basicsr_modified/LICENSE.txt`). |

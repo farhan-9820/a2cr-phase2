@@ -111,7 +111,7 @@ DEMO = """# NON-LMHaze smoke-test images: real hazy web photos shipped in the RI
 nb("notebooks/05_corun_smoke.ipynb", [
  ("markdown", "# Step F (G0): CORUN+ setup + smoke test on NON-LMHaze images\nAccelerator: GPU T4. Internet: ON. Inputs: code dataset, `corun-pretrained-weights` dataset.\nNo LMHaze image is touched here."),
  ("code", SETUP), ("code", CORUN_ENV),
- ("code", "WEIGHTS = find('CORUN+.pth')\n" + CHECK_W), ("code", DEMO),
+ ("code", "WEIGHTS = find('CORUN*.pth')  # Kaggle stores CORUN+.pth as CORUN.pth; content checked by SHA-256 below\n" + CHECK_W), ("code", DEMO),
  ("code", """# Official-pipeline channel order (RGB), with the flip pass used by S3; then simple_test.py order (BGR) for comparison
 !{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs /tmp/demo --out /tmp/smoke/rgb --flip --any-size
 !{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs /tmp/demo --out /tmp/smoke/bgr --any-size --bgr"""),
@@ -185,7 +185,7 @@ nb("notebooks/04_results.ipynb", [
 if GATE in ('G1', 'G2'):
     SPLIT = 'T' if GATE == 'G1' else 'E'
     DATA = os.path.dirname(find('lmhaze/train'))
-    WEIGHTS = find('CORUN+.pth')
+    WEIGHTS = find('CORUN*.pth')  # Kaggle stores CORUN+.pth as CORUN.pth; content checked by SHA-256 below
     A2CR = find(f'a2cr_outputs/{SPLIT}')  # Maksim's flat folder: X.png, X_sigmaD.npy (methods/a2cr/README.md)
     OUT = '/kaggle/working/outputs'
     !{CORUN_PY} methods/corun/run_corun.py --corun /tmp/CORUN --weights "{WEIGHTS}" --inputs data/splits/{SPLIT}.txt --root {DATA} --out {OUT}/corun/{SPLIT}/full --flip
