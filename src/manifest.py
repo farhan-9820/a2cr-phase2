@@ -88,6 +88,7 @@ def main():
         report.append("## PROBLEMS\n" + ("\n".join(problems[:200]) if problems else "none"))
         text = "\n".join(report)
         print(text)
+        (ROOT / "logs").mkdir(exist_ok=True)
         (ROOT / "logs/stage1_report.md").write_text(text)
         log["problems"] = len(problems)
     if problems:

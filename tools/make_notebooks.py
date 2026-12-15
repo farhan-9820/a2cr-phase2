@@ -13,6 +13,12 @@ def find(pattern):  # inputs are mounted at varying depths under /kaggle/input; 
     raise FileNotFoundError(pattern)
 CODE = os.path.dirname(find('A2CR_CODE_COMMIT'))
 shutil.copytree(CODE, '/tmp/a2cr-phase2', dirs_exist_ok=True)
+for t in glob.glob('/tmp/a2cr-phase2/*.tar'):  # dataset uploaded with --dir-mode tar, in case Kaggle kept the tars
+    d = t[:-4]
+    shutil.unpack_archive(t, d if not os.path.isdir(d) else d + '_x'); os.remove(t)
+    if os.path.isdir(os.path.join(d, os.path.basename(d))):  # tar contained the folder name itself
+        shutil.copytree(os.path.join(d, os.path.basename(d)), d, dirs_exist_ok=True); shutil.rmtree(os.path.join(d, os.path.basename(d)))
+print(sorted(os.listdir('/tmp/a2cr-phase2')), os.listdir('/tmp/a2cr-phase2/src'))
 %cd /tmp/a2cr-phase2
 print('code commit', open('A2CR_CODE_COMMIT').read())
 def keep(*dirs):  # copy results to /kaggle/working/results (notebook output)
