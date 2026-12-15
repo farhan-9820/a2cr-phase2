@@ -27,7 +27,15 @@ M, DEPTH = 16, 4
 
 
 def load_net(corun, weights):
-    sys.path.insert(0, str(corun))
+    """Imports only the network file. The package __init__s of corun_colabator and basicsr import every
+    training module (losses -> pyiqa -> clip, ...), none of which the network uses; empty package stubs
+    pointing at the real folders skip them (DEVIATIONS.md #11). The network code itself is unchanged."""
+    import types
+    for name, sub in [("basicsr", "basicsr_modified/basicsr"), ("basicsr.utils", "basicsr_modified/basicsr/utils"),
+                      ("corun_colabator", "corun_colabator"), ("corun_colabator.archs", "corun_colabator/archs")]:
+        m = types.ModuleType(name)
+        m.__path__ = [str(Path(corun) / sub)]
+        sys.modules[name] = m
     from corun_colabator.archs.corun_arch import CORUN
     net = CORUN(depth=DEPTH)
     net.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True)["params_ema"], strict=True)
