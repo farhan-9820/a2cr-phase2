@@ -27,10 +27,10 @@ def synthetic(method, n_scenes=140, seed=0):
     rng = np.random.default_rng(seed + (method == "ridcp"))
     rows = []
     for k in range(n_scenes):
-        for lvl in range(1, rng.integers(2, 9)):
+        for lvl in np.repeat(np.arange(1, 6), rng.integers(1, 4)):
             haze = lvl / 8 + rng.normal(0, .05)
             full = rng.normal(4 * haze - 0.8, 1.2)
-            rows.append({"image_id": f"syn/{k}_{lvl}", "scene_id": f"syn_s{k:04d}", "level": lvl,
+            rows.append({"image_id": f"syn/{k}_{lvl}_{len(rows)}", "scene_id": f"syn_s{k:04d}", "level": lvl,
                          "delta_full": full, "delta_weaker": 0.6 * full + rng.normal(0, .3),
                          "s1": 1 - haze + rng.normal(0, .15), "s2": haze + rng.normal(0, .15),
                          "s3": rng.gamma(2, .02) + 0.05 * (full < -0.5),

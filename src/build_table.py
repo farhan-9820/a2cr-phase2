@@ -73,8 +73,9 @@ def main():
         rows = [row(i, pairs, a.data, od, a.method, cache) for i in ids]
         df = pd.DataFrame(rows)
         df["scene_id"] = df.image_id.map(scene)
-        # within-scene haze rank: 1 = lightest (highest PSNR of the hazy input)
-        df["level"] = df.groupby("scene_id")["psnr_none"].rank(ascending=False, method="first").astype(int)
+        # haze level = within-scene quintile of PSNR(I,G): 1 = lightest 20% (DEVIATIONS.md #10)
+        rk = df.groupby("scene_id")["psnr_none"].rank(ascending=False, method="first")
+        df["level"] = np.ceil(5 * rk / df.groupby("scene_id")["psnr_none"].transform("size")).astype(int)
         out = ROOT / f"metrics/{a.method}_{a.split}.csv"
         out.parent.mkdir(exist_ok=True)
         df.to_csv(out, index=False)

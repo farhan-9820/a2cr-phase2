@@ -99,7 +99,7 @@ def bootstrap_and_breakdowns(res, bd, path, banner=None):
         for p in POLICIES:
             x = b[b.policy == p]
             ax.plot(x["level"], x["harm"], "o-", c=COL[p], label=p.replace("always_", ""))
-        ax.set_xlabel("within-scene haze rank (1 = lightest, by PSNR(I,G))")
+        ax.set_xlabel("within-scene haze quintile (1 = lightest 20%, by PSNR(I,G))")
         ax.set_ylabel("harm rate")
         ax.set_title(f"{m}: harm by haze level")
         ax.legend(fontsize=8)

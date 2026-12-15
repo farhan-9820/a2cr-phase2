@@ -144,3 +144,11 @@ All approvals below are by Farhan.
   drawing the splits, without touching E or previewing the rule scores.
 - **E seen?:** no
 - **Approved by:** Farhan
+
+## #10 LMHaze has 40 train / 14 test scenes, not <=8 frames per scene: T = 10 whole scenes
+
+- **Date:** 2026-12-15
+- **Change:** `n_T_scenes` 150 -> **10** (whole train scenes, drawn with seed 20261205 as before; ~25% of train images). runtime50 unchanged in rule (whole non-T scenes until >= 50 images), so it is one or two scenes of 42-169 frames. The scene-level bootstrap is kept, with only 14 E scenes, so CIs will be wide. The "haze level" breakdown uses within-scene **quintiles** of PSNR(I,G) (1 = lightest 20%) instead of the raw rank.
+- **Reason:** Notebook 01 found 3,925/1,115 pairs as expected but only 40 distinct train GTs and 14 distinct test GTs (byte-identical GT copies), with 42-169 hazy frames per GT. 150 scenes cannot be drawn.
+- **E seen?:** no (E counted from manifest sha256 only)
+- **Approved by:** Farhan

@@ -1,7 +1,7 @@
 seed_T_draw: 20261205          # drawing the 150 tuning scenes
 seed_runtime_draw: 20261215    # drawing the ~50 runtime-check images
 seed_bootstrap: 20261205
-n_T_scenes: 150
+n_T_scenes: 10            # was 150; LMHaze has only 40 train scenes (DEVIATIONS.md #10)
 n_runtime_images: 50
 phash:
   library: imagehash
